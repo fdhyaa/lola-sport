@@ -7,7 +7,7 @@ set -euo pipefail
 
 # Dibungkus fungsi: install.sh menimpa file ini saat memasang versi baru.
 main() {
-  OWNER_REPO=kheisarkc/lola-sport
+  OWNER_REPO=fdhyaa/lola-sport
   APP=/opt/lola-sport-v1
   STATE=/var/lib/lola-autodeploy
   mkdir -p "$STATE"

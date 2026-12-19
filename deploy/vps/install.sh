@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Pasang atau perbarui Lola Sport v1 di VPS, berdampingan dengan demo lama.
-#   curl -fsSL https://raw.githubusercontent.com/kheisarkc/lola-sport/main/deploy/vps/install.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/fdhyaa/lola-sport/main/deploy/vps/install.sh | sudo HOST=domainanda.com bash
 # atau, setelah terpasang:  sudo bash /opt/lola-sport-v1/deploy/vps/install.sh
 # Tidak menyentuh /opt/lola-sport-demo, project Compose lama, ataupun volumenya.
 set -euo pipefail
@@ -8,12 +8,16 @@ set -euo pipefail
 # Seluruh isi dibungkus fungsi dan stdin diarahkan ke /dev/null: saat dijalankan lewat
 # `curl ... | bash`, perintah docker compose run/exec tidak boleh ikut membaca sisa skrip.
 main() {
-  HOST=${HOST:-lolasport.43.173.6.29.sslip.io}
+  # HOST wajib saat pasang pertama. Saat update (termasuk deploy otomatis) diambil dari APP_URL di .env server.
+  if [ -z "${HOST:-}" ] && [ -f /opt/lola-sport-v1/deploy/vps/.env ]; then
+    HOST=$(sed -n 's#^APP_URL=https\{0,1\}://##p' /opt/lola-sport-v1/deploy/vps/.env | head -n 1)
+  fi
+  [ -n "${HOST:-}" ] || { echo "Isi HOST, misalnya: curl ... | sudo HOST=domainanda.com bash" >&2; exit 1; }
   # Hostname lama yang diganti otomatis bila masih tercatat di Caddyfile.
   OLD_HOSTS="v1.43.173.6.29.sslip.io"
   APP=/opt/lola-sport-v1
   BACKUPS=/opt/lola-backups
-  OWNER_REPO=kheisarkc/lola-sport
+  OWNER_REPO=fdhyaa/lola-sport
   STATE=/var/lib/lola-autodeploy
   # REF: commit yang dipasang. Kosong = commit terbaru di main.
   REF=${REF:-$(curl -fsS -m 20 "https://api.github.com/repos/$OWNER_REPO/commits/main" | python3 -c 'import json,sys; print(json.load(sys.stdin)["sha"])')}

@@ -86,7 +86,8 @@ return [
 
         'pgsql' => [
             'driver' => 'pgsql',
-            'url' => env('DB_URL'),
+            // Di Vercel, integrasi Neon mengisi DATABASE_URL secara otomatis.
+            'url' => env('DB_URL') ?: env('DATABASE_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '55433'),
             'database' => env('DB_DATABASE', 'lola_demo'),
