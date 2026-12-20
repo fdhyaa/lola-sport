@@ -30,4 +30,5 @@ ENV PORT=80 \
     CACHE_STORE=database \
     QUEUE_CONNECTION=sync \
     TRUSTED_PROXIES=*
-CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
+# Saat container menyala: migrasi + data awal (dijaga lock), cache config/route, lalu server.
+CMD ["sh", "-c", "php artisan lola:siapkan-database || echo 'siapkan database gagal' >&2; php artisan optimize || echo 'optimize gagal, jalan tanpa cache' >&2; exec frankenphp run --config /etc/frankenphp/Caddyfile"]
